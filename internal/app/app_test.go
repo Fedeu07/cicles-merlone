@@ -33,11 +33,11 @@ func arrancar(t *testing.T, o Opciones) (string, context.CancelFunc, chan error)
 
 func TestArranqueCompleto(t *testing.T) {
 	datos := t.TempDir()
-	var abierta string
+	abierta := make(chan string, 1)
 	url, cancelar, fin := arrancar(t, Opciones{
 		CarpetaDatos:   datos,
 		Version:        "v1.2.3",
-		AbrirNavegador: func(u string) error { abierta = u; return nil },
+		AbrirNavegador: func(u string) error { abierta <- u; return nil },
 	})
 
 	resp, err := http.Get(url + "api/salud")
@@ -50,8 +50,13 @@ func TestArranqueCompleto(t *testing.T) {
 	if salud["version"] != "v1.2.3" {
 		t.Errorf("salud: %v", salud)
 	}
-	if abierta != url {
-		t.Errorf("tendría que abrir el navegador en %s; abrió %q", url, abierta)
+	select {
+	case u := <-abierta:
+		if u != url {
+			t.Errorf("tendría que abrir el navegador en %s; abrió %q", url, u)
+		}
+	case <-time.After(5 * time.Second):
+		t.Error("no abrió el navegador")
 	}
 	if !strings.HasPrefix(url, "http://127.0.0.1:") {
 		t.Errorf("solo tiene que escuchar en la propia computadora: %s", url)

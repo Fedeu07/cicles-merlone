@@ -50,7 +50,7 @@ build-windows: deps ## Compila el programa para Windows en dist/CiclesMerlone.ex
 test: test-go test-web ## Corre todas las pruebas unitarias e integración
 
 test-go: ## Pruebas de Go (lógica, lectura de listas, base de datos, servidor)
-	$(EN_ENTORNO) 'go test -count=1 ./...'
+	$(EN_ENTORNO) 'go test -race -count=1 ./...'
 
 test-web: ## Pruebas de la interfaz (Vitest)
 	$(EN_ENTORNO) 'cd web && npm test'
