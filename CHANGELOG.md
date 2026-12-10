@@ -1,0 +1,25 @@
+# Historial de cambios
+
+Todos los cambios importantes del programa se anotan acá. El formato sigue
+[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen
+[Versionado Semántico](https://semver.org/lang/es/).
+
+Lo que está en «Sin publicar» es lo que va a salir en la próxima versión. Este texto es el que se va a
+mostrar en la notebook al buscar actualizaciones, así que tiene que estar escrito para quien usa el
+programa (no para quien lo programa).
+
+## [Sin publicar]
+
+### Agregado
+
+- Buscador instantáneo por proveedor (Clides y Daniel) que ignora tildes, mayúsculas y el orden de las
+  palabras, y marca lo encontrado. Cada pestaña muestra cuántos resultados hay en esa lista.
+- Precios de venta con dos recargos (40 % y 50 %) redondeados hacia arriba a la centena.
+- Carga de listas nuevas eligiendo o arrastrando el Excel, con un resumen previo de lo que cambió
+  (subieron, bajaron, nuevos y eliminados) y avisos si el archivo parece incorrecto.
+- Opción para volver a la lista anterior.
+- Configuración de recargos, redondeo y opción para mostrar el costo.
+- Productos sin stock y sin precio marcados.
+- Copiar un precio con un clic.
+- Respaldos automáticos diarios de los datos y copia de los últimos Excel cargados.
+- Se abre como una pestaña más de Chrome; si ya estaba abierto, no se duplica.

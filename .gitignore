@@ -1,0 +1,21 @@
+# --- Datos locales: NUNCA se suben (listas reales de proveedores, base de datos) ---
+/local/
+/datos/
+
+# --- Compilados ---
+/cicles-merlone
+/cicles-merlone.exe
+/dist/
+/internal/web/dist/*
+!/internal/web/dist/.gitkeep
+
+# --- Node / pruebas ---
+node_modules/
+/web/e2e/.servidor/
+/web/test-results/
+/web/playwright-report/
+
+# --- Sistema / editor ---
+.DS_Store
+Thumbs.db
+*.log

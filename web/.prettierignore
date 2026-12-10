@@ -1,0 +1,6 @@
+node_modules
+package-lock.json
+public
+e2e/.servidor
+test-results
+playwright-report

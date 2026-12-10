@@ -1,0 +1,99 @@
+# Forma de trabajo
+
+Cómo se trabaja en este proyecto para que siga siendo confiable a medida que crece.
+
+## Principios
+
+1. **Ningún cambio sin pruebas.** Cada funcionalidad o corrección viene con pruebas que la cubren.
+2. **La documentación se actualiza en el mismo cambio** que el código.
+3. **`main` siempre funciona.** Todo lo que entra a `main` pasó `make check` y la integración continua.
+4. **Los datos reales nunca se suben.** Las listas de los proveedores y los datos quedan en `local/` y `datos/`.
+5. **Cambios chicos y frecuentes** en vez de cambios enormes.
+
+## Ciclo de un cambio
+
+```
+rama nueva → código + pruebas + documentación → make check → commit → push → pull request
+          → CI en verde → revisión → merge a main → (cuando se decide) publicar versión
+```
+
+1. **Rama** desde `main`, con un nombre descriptivo: `funcion/buscar-por-codigo`,
+   `arreglo/fecha-clides`, `docs/manual-de-uso`.
+2. **Desarrollo** con `make dev`. Probar a mano en la interfaz además de las pruebas automáticas.
+3. **Pruebas**: agregar o actualizar las que correspondan:
+   - lógica pura → pruebas unitarias de Go (`*_test.go`) o de Vitest (`*.test.ts`);
+   - API → `internal/servidor/servidor_test.go`;
+   - flujo de uso → `web/e2e/*.spec.ts` (Playwright).
+4. **`make check`**: formato, análisis estático, pruebas unitarias y de punta a punta. Tiene que pasar entero.
+5. **Documentación**: `README.md`, `docs/` y una línea en `CHANGELOG.md` («Sin publicar»).
+6. **Commit** (ver abajo) y **pull request** con la plantilla completa.
+7. **Merge** cuando la CI está en verde.
+
+## Commits
+
+Formato [Conventional Commits](https://www.conventionalcommits.org/es/) en castellano:
+
+```
+tipo(ámbito opcional): descripción corta en minúscula
+
+Cuerpo opcional: qué y por qué (no cómo).
+```
+
+| Tipo       | Para                                           |
+| ---------- | ---------------------------------------------- |
+| `feat`     | funcionalidad nueva                            |
+| `fix`      | corrección de un error                         |
+| `docs`     | solo documentación                             |
+| `test`     | solo pruebas                                   |
+| `refactor` | cambio interno sin cambiar el comportamiento   |
+| `build`    | compilación, Docker, dependencias              |
+| `ci`       | integración continua                           |
+| `chore`    | mantenimiento                                  |
+
+Ejemplos: `feat(busqueda): buscar también por código`, `fix(clides): leer fechas con "SETIEMBRE"`.
+
+## Qué pruebas hay
+
+| Nivel             | Dónde                          | Qué cubre                                               |
+| ----------------- | ------------------------------ | ------------------------------------------------------- |
+| Unitarias (Go)    | `internal/*/…_test.go`         | precios y redondeo, lectura de listas, base de datos, comparación, API, arranque |
+| Listas reales     | `internal/listas/reales_test.go` | lee las listas de `local/listas-reales` si existen (no corre en CI) |
+| Unitarias (web)   | `web/src/lib/*.test.ts`        | búsqueda, resaltado, formato, cálculo espejo de precios |
+| Punta a punta     | `web/e2e/*.spec.ts`            | uso real con navegador sobre el ejecutable compilado    |
+| Estáticas         | `make lint`                    | gofmt, go vet, staticcheck, prettier, svelte-check      |
+
+Las listas de prueba tienen **datos inventados** con el mismo formato que las reales
+(`internal/listas/listastest`). Las de `testdata/listas` se regeneran con `make ejemplos`.
+
+## Versiones
+
+[Versionado Semántico](https://semver.org/lang/es/): `vMAYOR.MENOR.PARCHE`.
+
+- **PARCHE** (`v1.0.1`): correcciones.
+- **MENOR** (`v1.1.0`): funciones nuevas compatibles.
+- **MAYOR** (`v2.0.0`): cambios que rompen algo (por ejemplo, datos que no se pueden migrar).
+
+Mientras no haya una versión instalada en la notebook se trabaja en `v0.x`.
+
+### Publicar una versión
+
+> El proceso automático (compilar el `.exe`, publicarlo en GitHub y actualizar desde la notebook con un
+> botón) es la próxima etapa. Hasta entonces, «publicar» es solo crear el tag.
+
+1. Pasar lo de «Sin publicar» del `CHANGELOG.md` a una sección `## [vX.Y.Z] - AAAA-MM-DD`.
+2. Commit `chore: versión vX.Y.Z`.
+3. Tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+## Cambios en la base de datos
+
+- Siempre con una **migración nueva**: `internal/almacen/migraciones/000N_descripcion.sql`.
+- Nunca editar ni borrar una migración que ya se publicó.
+- Agregar una prueba que abra una base con el esquema anterior y verifique la migración.
+
+## Revisión antes de dar algo por terminado
+
+- [ ] `make check` en verde.
+- [ ] Probado a mano en la interfaz (pantalla completa y ventana angosta).
+- [ ] Pruebas nuevas para lo que cambió.
+- [ ] `README.md` / `docs/` / `CHANGELOG.md` actualizados.
+- [ ] Sin datos reales en el commit (`git status` no muestra `local/` ni `datos/`).

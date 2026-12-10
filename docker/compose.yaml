@@ -1,0 +1,25 @@
+# Entorno de desarrollo. No se usa directamente: lo invoca el Makefile.
+name: cicles-merlone
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: dev.Dockerfile
+    image: cicles-merlone-dev:1
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /work
+    init: true
+    volumes:
+      - ..:/work
+      - go-build:/cache/go-build
+      - go-mod:/cache/go-mod
+      - npm:/cache/npm
+    ports:
+      # Solo se publican con `make dev` (docker compose run --service-ports).
+      - "127.0.0.1:5173:5173"
+
+volumes:
+  go-build:
+  go-mod:
+  npm:

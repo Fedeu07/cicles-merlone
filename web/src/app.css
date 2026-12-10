@@ -1,0 +1,201 @@
+/* Estilos globales. Colores tomados del logo de Cicles Merlone. */
+
+:root {
+  /* Marca */
+  --azul: #059dd7;
+  --azul-hover: #048ac0;
+  --azul-texto: #036c99; /* azul con contraste suficiente para texto */
+  --azul-suave: #e8f5fc;
+  --azul-borde: #bfe3f4;
+  --celeste: #a8c8e8;
+  --naranja: #e0763f;
+  --naranja-texto: #b4531f;
+  --naranja-suave: #fdf0e8;
+  --naranja-borde: #f6cdb5;
+
+  /* Neutros */
+  --fondo: #f5f9fc;
+  --superficie: #ffffff;
+  --texto: #19293a;
+  --texto-suave: #5a6b7c;
+  --texto-tenue: #8796a5;
+  --borde: #e1eaf1;
+  --borde-fuerte: #cfdbe5;
+  --peligro: #c2410c;
+
+  /* Forma */
+  --radio: 12px;
+  --radio-chico: 8px;
+  --sombra: 0 1px 2px rgb(16 42 67 / 0.05), 0 4px 16px rgb(16 42 67 / 0.06);
+  --sombra-alta: 0 12px 40px rgb(16 42 67 / 0.18);
+  --fuente: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-marca: 'Jost Variable', var(--fuente);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--fuente);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--texto);
+  background: var(--fondo);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--azul) 45%, transparent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--azul-borde);
+}
+
+/* ---------- Botones ---------- */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 1rem;
+  border-radius: var(--radio-chico);
+  border: 1px solid var(--borde-fuerte);
+  background: var(--superficie);
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--fondo);
+  border-color: var(--celeste);
+}
+
+.boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.boton.primario {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(5 157 215 / 0.3);
+}
+
+.boton.primario:hover:not(:disabled) {
+  background: var(--azul-hover);
+  border-color: var(--azul-hover);
+}
+
+.boton.acento {
+  background: var(--naranja);
+  border-color: var(--naranja);
+  color: #fff;
+}
+
+.boton.acento:hover:not(:disabled) {
+  background: var(--naranja-texto);
+  border-color: var(--naranja-texto);
+}
+
+.boton.fantasma {
+  border-color: transparent;
+  background: transparent;
+}
+
+.boton.fantasma:hover:not(:disabled) {
+  background: var(--azul-suave);
+  border-color: transparent;
+}
+
+.boton.peligro {
+  color: var(--peligro);
+}
+
+.boton.icono {
+  width: 40px;
+  padding: 0;
+}
+
+/* ---------- Etiquetas ---------- */
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etiqueta.sin-stock {
+  background: var(--naranja-suave);
+  color: var(--naranja-texto);
+  border: 1px solid var(--naranja-borde);
+}
+
+.etiqueta.sin-precio {
+  background: #f0f3f6;
+  color: var(--texto-suave);
+  border: 1px solid var(--borde);
+}
+
+/* ---------- Utilidades ---------- */
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+mark {
+  background: color-mix(in srgb, var(--naranja) 22%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
