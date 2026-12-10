@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -153,5 +154,54 @@ func TestRotacionDelRegistro(t *testing.T) {
 	info, _ := os.Stat(ruta)
 	if info.Size() > 1000 {
 		t.Errorf("el registro nuevo tendría que ser chico: %d", info.Size())
+	}
+}
+
+func TestReinicioEsperaQueSeLibereElPuerto(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := ln.Addr().(*net.TCPAddr).Port
+	// El programa anterior suelta el puerto un rato después.
+	go func() {
+		time.Sleep(time.Second)
+		ln.Close()
+	}()
+	abierto := false
+	url, cancelar, fin := arrancar(t, Opciones{
+		CarpetaDatos:   t.TempDir(),
+		Puerto:         p,
+		Reinicio:       true,
+		AbrirNavegador: func(string) error { abierto = true; return nil },
+	})
+	if !strings.HasSuffix(url, ":"+strconv.Itoa(p)+"/") {
+		t.Errorf("url %s", url)
+	}
+	cancelar()
+	if err := <-fin; err != nil {
+		t.Errorf("cierre: %v", err)
+	}
+	if abierto {
+		t.Error("al reiniciarse no abre otra pestaña: la que estaba abierta se recarga sola")
+	}
+}
+
+func TestSaludCambiaDeInstanciaEnCadaArranque(t *testing.T) {
+	instancia := func() string {
+		url, cancelar, fin := arrancar(t, Opciones{CarpetaDatos: t.TempDir()})
+		defer func() { cancelar(); <-fin }()
+		resp, err := http.Get(url + "api/salud")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var s map[string]string
+		json.NewDecoder(resp.Body).Decode(&s)
+		return s["instancia"]
+	}
+	a, b := instancia(), instancia()
+	if a == "" || a == b {
+		t.Errorf("instancias %q y %q", a, b)
 	}
 }

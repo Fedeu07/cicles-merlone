@@ -1,9 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { bloquesDeNotas } from '../lib/actualizacion';
   import { api, ErrorApi } from '../lib/api';
   import { avisar } from '../lib/avisos.svelte';
   import { fecha, fechaHora, pesos, plural, precioVenta } from '../lib/formato';
-  import { PROVEEDORES, type Config, type Lista, type Proveedor, type Sistema } from '../lib/tipos';
+  import {
+    PROVEEDORES,
+    type Config,
+    type EstadoActualizacion,
+    type Lista,
+    type Proveedor,
+    type Sistema,
+  } from '../lib/tipos';
   import Icono from './Icono.svelte';
   import Modal from './Modal.svelte';
 
@@ -13,12 +21,14 @@
     onGuardada,
     onRestaurada,
     onProgramaCerrado,
+    onActualizar,
   }: {
     listas: Record<Proveedor, Lista | null>;
     onCerrar: () => void;
     onGuardada: () => void;
     onRestaurada: (p: Proveedor) => void;
     onProgramaCerrado: () => void;
+    onActualizar: (version: string) => void;
   } = $props();
 
   const REDONDEOS = [
@@ -39,6 +49,9 @@
   let error = $state('');
   let guardando = $state(false);
   let confirmando = $state<Proveedor | 'cerrar' | null>(null);
+  let buscandoActualizacion = $state(false);
+  let actualizacion = $state<EstadoActualizacion | null>(null);
+  let errorActualizacion = $state('');
 
   onMount(async () => {
     try {
@@ -92,6 +105,19 @@
       onRestaurada(p);
     } catch (e) {
       avisar(e instanceof ErrorApi ? e.message : String(e), 'error');
+    }
+  }
+
+  async function buscarActualizacion() {
+    buscandoActualizacion = true;
+    errorActualizacion = '';
+    try {
+      actualizacion = await api.buscarActualizacion();
+    } catch (e) {
+      actualizacion = null;
+      errorActualizacion = e instanceof ErrorApi ? e.message : String(e);
+    } finally {
+      buscandoActualizacion = false;
     }
   }
 
@@ -215,12 +241,84 @@
     {/each}
   </section>
 
+  <section data-testid="seccion-actualizaciones">
+    <h3>Actualizaciones</h3>
+    {#if sistema}
+      <p class="version">
+        Versión instalada: <strong data-testid="version-actual">{sistema.version}</strong>
+      </p>
+    {/if}
+
+    {#if actualizacion?.hay_nueva}
+      <div class="nueva" data-testid="actualizacion-nueva">
+        <div class="nueva-titulo">
+          <Icono nombre="descargar" tamano={18} />
+          Hay una versión nueva: <strong>{actualizacion.ultima}</strong>
+        </div>
+        {#if actualizacion.publicada_en}
+          <div class="tenue">Publicada el {fecha(actualizacion.publicada_en.slice(0, 10))}</div>
+        {/if}
+        {#if actualizacion.notas}
+          <div class="notas" data-testid="notas-actualizacion">
+            {#each bloquesDeNotas(actualizacion.notas) as b, i (i)}
+              {#if b.tipo === 'titulo'}
+                <h4>{b.texto}</h4>
+              {:else if b.tipo === 'item'}
+                <p class="item">{b.texto}</p>
+              {:else}
+                <p>{b.texto}</p>
+              {/if}
+            {/each}
+          </div>
+        {/if}
+        {#if actualizacion.puede_actualizar}
+          <button
+            class="boton primario"
+            type="button"
+            onclick={() => onActualizar(actualizacion!.ultima!)}
+            data-testid="actualizar-ahora"
+          >
+            <Icono nombre="actualizar" tamano={16} />
+            Actualizar ahora
+          </button>
+          <p class="tenue chico">
+            Tarda uno o dos minutos. Antes se hace una copia de seguridad de los datos.
+          </p>
+        {:else if actualizacion.motivo}
+          <p class="tenue">{actualizacion.motivo}</p>
+        {/if}
+      </div>
+    {:else if actualizacion}
+      <p class="al-dia" data-testid="resultado-actualizacion">
+        {#if actualizacion.motivo}
+          {actualizacion.motivo}
+        {:else}
+          <Icono nombre="ok" tamano={16} /> Tenés la última versión.
+        {/if}
+      </p>
+    {/if}
+    {#if errorActualizacion}
+      <p class="error" role="alert" data-testid="error-actualizacion">{errorActualizacion}</p>
+    {/if}
+
+    {#if !actualizacion?.hay_nueva}
+      <button
+        class="boton"
+        type="button"
+        onclick={buscarActualizacion}
+        disabled={buscandoActualizacion}
+        data-testid="buscar-actualizaciones"
+      >
+        <Icono nombre="actualizar" tamano={16} />
+        {buscandoActualizacion ? 'Buscando…' : 'Buscar actualizaciones'}
+      </button>
+    {/if}
+  </section>
+
   <section>
     <h3>Sistema</h3>
     {#if sistema}
       <dl>
-        <dt>Versión</dt>
-        <dd>{sistema.version}</dd>
         <dt>Datos</dt>
         <dd class="ruta">{sistema.carpeta_datos}</dd>
       </dl>
@@ -442,5 +540,81 @@
   .error {
     color: var(--peligro);
     font-size: 13.5px;
+  }
+
+  .version {
+    margin: 0 0 0.8rem;
+    font-size: 13.5px;
+  }
+
+  .al-dia {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.8rem;
+    font-size: 13.5px;
+    color: var(--azul-texto);
+  }
+
+  .nueva {
+    padding: 0.9rem;
+    border-radius: var(--radio-chico);
+    background: var(--azul-suave);
+    border: 1px solid var(--azul-borde);
+    font-size: 13.5px;
+  }
+
+  .nueva-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 14.5px;
+    color: var(--azul-texto);
+  }
+
+  .notas {
+    margin: 0.7rem 0 0.9rem;
+    padding: 0.6rem 0.8rem;
+    max-height: 220px;
+    overflow-y: auto;
+    border-radius: var(--radio-chico);
+    background: var(--superficie);
+  }
+
+  .notas h4 {
+    margin: 0.5rem 0 0.2rem;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--naranja-texto);
+  }
+
+  .notas h4:first-child {
+    margin-top: 0;
+  }
+
+  .notas p {
+    margin: 0.2rem 0;
+  }
+
+  .notas .item {
+    position: relative;
+    padding-left: 0.9rem;
+  }
+
+  .notas .item::before {
+    content: '';
+    position: absolute;
+    left: 0.1rem;
+    top: 0.55em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--naranja);
+  }
+
+  .chico {
+    margin: 0.5rem 0 0;
+    font-size: 12.5px;
   }
 </style>

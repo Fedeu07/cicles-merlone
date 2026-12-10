@@ -25,6 +25,10 @@ Programa local de consulta de precios para la bicicletería Cicles Merlone. Leé
   (`precioVenta`) es solo para el ejemplo de Configuración y tiene que dar lo mismo (hay pruebas espejo).
 - **Seguridad**: el servidor escucha solo en 127.0.0.1, valida el `Host` y exige el encabezado
   `X-Cicles-Merlone` en las peticiones que modifican datos. No relajar esto.
+- **Windows**: el código propio va en `*_windows.go` y se revisa con `make lint` (`GOOS=windows`). Los
+  scripts `scripts/*.ps1` van en ASCII y deben funcionar con Windows PowerShell 5.1.
+- **Versiones**: se publican con `make publicar VERSION=X.Y.Z` (ver `docs/instalacion-y-actualizaciones.md`).
+  Una versión nueva siempre tiene que poder abrir los datos de la anterior y actualizarse desde ella.
 - Forma de trabajo (ramas, commits, versiones): ver `docs/forma-de-trabajo.md`.
 
 ## Comandos

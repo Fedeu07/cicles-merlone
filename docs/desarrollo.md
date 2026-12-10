@@ -28,6 +28,9 @@ make check      # comprueba que todo funciona
 | ---------------------------------------- | ------------------- |
 | Ver la interfaz mientras programo        | `make dev` → http://localhost:5173 (se recarga sola) |
 | Probar el programa completo              | `make build && ./cicles-merlone` |
+| Compilar el `.exe` de Windows            | `make build-windows` → `dist/CiclesMerlone.exe` |
+| Regenerar el ícono a partir del logo     | `make iconos`       |
+| Publicar una versión                     | `make publicar VERSION=X.Y.Z` |
 | Correr las pruebas rápidas               | `make test`         |
 | Correr las pruebas con navegador         | `make e2e`          |
 | Formatear                                | `make formatear`    |
@@ -56,7 +59,23 @@ datos/                        datos de ./cicles-merlone (carpeta al lado del eje
   --puerto <número>   puerto local (por defecto 8423)
   --sin-navegador     no abrir Chrome al iniciar
   --version           mostrar la versión
+  --fuente-versiones  otra API de publicaciones (solo para pruebas)
+  --reinicio          uso interno: arranque después de actualizar
 ```
+
+## Windows
+
+El código propio de Windows está en archivos `*_windows.go` (`internal/bandeja`, `internal/aviso`,
+`internal/actualizacion`). Desde Linux se revisa con `make lint` (corre `go vet` y `staticcheck` con
+`GOOS=windows`) y se compila con `make build-windows`. Las pruebas en Windows de verdad las corre la
+integración continua: todas las de Go (incluida la actualización real del programa) y la del instalador con
+Windows PowerShell 5.1.
+
+Los scripts `scripts/*.ps1` tienen que quedar en **ASCII** (sin tildes): PowerShell 5.1 los lee con otra
+codificación. `make lint` lo revisa.
+
+Las versiones compiladas con `make build` llevan el número de `git describe` (por ejemplo
+`v0.9.0-3-gabc123`), que no es una versión publicada: esas no se actualizan solas.
 
 ## Solución de problemas
 

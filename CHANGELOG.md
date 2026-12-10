@@ -24,3 +24,11 @@ programa (no para quien lo programa).
 - Copiar un precio con un clic.
 - Respaldos automáticos diarios de los datos y copia de los últimos Excel cargados.
 - Se abre como una pestaña más de Chrome; si ya estaba abierto, no se duplica.
+- Instalación en Windows con un solo comando: crea el ícono en el escritorio y en el menú Inicio, e
+  instala Chrome si falta.
+- El logo aparece junto al reloj de Windows mientras el programa está abierto: un clic lo abre y con el
+  botón derecho se puede cerrar.
+- Si el programa no puede arrancar, muestra una ventana que explica qué pasó y qué hacer.
+- Botón «Buscar actualizaciones» en Configuración: muestra la versión nueva con sus novedades y la instala
+  con «Actualizar ahora». Antes hace una copia de seguridad, y si la versión nueva no arranca vuelve sola a
+  la anterior.

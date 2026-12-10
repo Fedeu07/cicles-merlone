@@ -24,7 +24,7 @@ type entorno struct {
 	cerrado chan struct{}
 }
 
-func nuevoEntorno(t *testing.T, interfaz fstest.MapFS) *entorno {
+func nuevoEntorno(t *testing.T, interfaz fstest.MapFS, ajustes ...func(*Opciones)) *entorno {
 	t.Helper()
 	dir := t.TempDir()
 	a, err := almacen.Abrir(context.Background(), dir)
@@ -40,9 +40,13 @@ func nuevoEntorno(t *testing.T, interfaz fstest.MapFS) *entorno {
 		CarpetaDatos: dir,
 		AlCerrar:     func() { e.cerrado <- struct{}{} },
 		Log:          slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Instancia:    "abc123",
 	}
 	if interfaz != nil {
 		o.Interfaz = interfaz
+	}
+	for _, f := range ajustes {
+		f(&o)
 	}
 	e.h = Nuevo(o)
 	return e
@@ -110,7 +114,7 @@ func TestSalud(t *testing.T) {
 	e := nuevoEntorno(t, nil)
 	var r map[string]string
 	e.json(http.MethodGet, "/api/salud", nil, http.StatusOK, &r)
-	if r["app"] != NombreApp || r["version"] != "v9.9.9" {
+	if r["app"] != NombreApp || r["version"] != "v9.9.9" || r["instancia"] != "abc123" {
 		t.Errorf("salud: %v", r)
 	}
 }

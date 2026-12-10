@@ -267,3 +267,24 @@ func TestRespaldoPeriodico(t *testing.T) {
 		t.Errorf("hay %d respaldos; quiero %d", len(lista), RespaldosConservados)
 	}
 }
+
+func TestRespaldoAhora(t *testing.T) {
+	a, dir := abrirPrueba(t)
+	resp := filepath.Join(dir, "respaldos")
+	t0 := time.Now()
+	if ruta, err := a.RespaldoPeriodico(ctx, resp, t0); err != nil || ruta == "" {
+		t.Fatalf("respaldo periódico: %q, %v", ruta, err)
+	}
+	// Aunque el último sea reciente, se hace igual (antes de actualizar el programa).
+	ruta, err := a.RespaldoAhora(ctx, resp, t0.Add(time.Minute))
+	if err != nil || ruta == "" {
+		t.Fatalf("respaldo inmediato: %q, %v", ruta, err)
+	}
+	// Dos veces en el mismo segundo no falla: devuelve el que ya está.
+	if otra, err := a.RespaldoAhora(ctx, resp, t0.Add(time.Minute)); err != nil || otra != ruta {
+		t.Errorf("repetido: %q, %v", otra, err)
+	}
+	if lista, _ := listarRespaldos(resp); len(lista) != 2 {
+		t.Errorf("hay %d respaldos; quiero 2", len(lista))
+	}
+}

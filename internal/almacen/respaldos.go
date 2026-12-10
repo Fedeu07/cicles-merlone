@@ -32,6 +32,16 @@ func (a *Almacen) Respaldar(ctx context.Context, destino string) error {
 // IntervaloRespaldo, y borra las más viejas. Devuelve la ruta del respaldo
 // nuevo, o "" si no hizo falta.
 func (a *Almacen) RespaldoPeriodico(ctx context.Context, dir string, ahora time.Time) (string, error) {
+	return a.respaldoRotativo(ctx, dir, ahora, false)
+}
+
+// RespaldoAhora hace una copia en dir aunque la última sea reciente (por
+// ejemplo, antes de actualizar el programa) y borra las más viejas.
+func (a *Almacen) RespaldoAhora(ctx context.Context, dir string, ahora time.Time) (string, error) {
+	return a.respaldoRotativo(ctx, dir, ahora, true)
+}
+
+func (a *Almacen) respaldoRotativo(ctx context.Context, dir string, ahora time.Time, forzar bool) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
@@ -39,13 +49,16 @@ func (a *Almacen) RespaldoPeriodico(ctx context.Context, dir string, ahora time.
 	if err != nil {
 		return "", err
 	}
-	if n := len(existentes); n > 0 {
+	destino := filepath.Join(dir, prefijoRespaldo+ahora.Format("20060102-150405")+".db")
+	if n := len(existentes); n > 0 && existentes[n-1] == destino {
+		return destino, nil // ya hay uno de este mismo segundo
+	}
+	if n := len(existentes); n > 0 && !forzar {
 		info, err := os.Stat(existentes[n-1])
 		if err == nil && ahora.Sub(info.ModTime()) < IntervaloRespaldo {
 			return "", nil
 		}
 	}
-	destino := filepath.Join(dir, prefijoRespaldo+ahora.Format("20060102-150405")+".db")
 	if err := a.Respaldar(ctx, destino); err != nil {
 		return "", fmt.Errorf("haciendo respaldo: %w", err)
 	}

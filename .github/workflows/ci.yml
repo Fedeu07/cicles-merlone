@@ -1,11 +1,14 @@
 # Integración continua: todo lo que tiene que pasar antes de aceptar un cambio.
-# Es lo mismo que `make check` en la computadora, pero sin Docker (NATIVO=1).
+# Es lo mismo que `make check` en la computadora, pero sin Docker (NATIVO=1),
+# más las pruebas en una máquina Windows real (programa e instalador).
+# También la usa publicar.yml antes de armar cada versión.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -21,9 +24,14 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Formato
-        run: test -z "$(gofmt -l cmd internal tools)" || { gofmt -l cmd internal tools; exit 1; }
-      - name: Análisis
-        run: go vet ./... && go tool staticcheck ./...
+        run: |
+          test -z "$(gofmt -l cmd internal tools)" || { gofmt -l cmd internal tools; exit 1; }
+          # Los scripts de PowerShell van en ASCII (ver scripts/instalar.ps1).
+          if LC_ALL=C grep -nP '[^\x00-\x7F]' scripts/*.ps1; then exit 1; fi
+      - name: Análisis (también el código propio de Windows)
+        run: |
+          go vet ./... && GOOS=windows go vet ./...
+          go tool staticcheck ./... && GOOS=windows "$(go tool -n staticcheck)" ./...
       - name: Pruebas
         run: go test -race -count=1 ./...
 
@@ -100,3 +108,22 @@ jobs:
           name: cicles-merlone-${{ matrix.so }}
           path: ${{ matrix.archivo }}
           retention-days: 14
+
+  windows:
+    name: Windows (pruebas e instalador)
+    needs: [compilar]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Pruebas de Go en Windows (incluye actualizar el programa de verdad)
+        run: go test -count=1 ./...
+      - uses: actions/download-artifact@v5
+        with:
+          name: cicles-merlone-windows
+          path: dist
+      - name: Prueba del instalador (Windows PowerShell 5.1, como en la notebook)
+        shell: powershell
+        run: scripts/probar-instalador.ps1 -Programa dist/CiclesMerlone.exe

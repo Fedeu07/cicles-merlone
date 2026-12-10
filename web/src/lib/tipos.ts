@@ -90,3 +90,19 @@ export interface Sistema {
   version: string;
   carpeta_datos: string;
 }
+
+export interface Salud {
+  app: string;
+  version: string;
+  instancia: string; // cambia cada vez que el programa arranca
+}
+
+export interface EstadoActualizacion {
+  actual: string;
+  ultima?: string;
+  notas?: string;
+  publicada_en?: string; // RFC 3339
+  hay_nueva: boolean;
+  puede_actualizar: boolean;
+  motivo?: string; // por qué no se puede actualizar
+}

@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	"github.com/Fedeu07/cicles-merlone/internal/actualizacion"
 	"github.com/Fedeu07/cicles-merlone/internal/almacen"
 	"github.com/Fedeu07/cicles-merlone/internal/importacion"
 	"github.com/Fedeu07/cicles-merlone/internal/listas"
@@ -175,4 +176,29 @@ func aPrevisualizacionDTO(p *importacion.Previsualizacion, mostrarCosto bool) pr
 		Advertencias: adv,
 		Actual:       aImportacionDTO(p.Actual),
 	}
+}
+
+type actualizacionDTO struct {
+	Actual          string     `json:"actual"`
+	Ultima          string     `json:"ultima,omitempty"`
+	Notas           string     `json:"notas,omitempty"`
+	PublicadaEn     *time.Time `json:"publicada_en,omitempty"`
+	HayNueva        bool       `json:"hay_nueva"`
+	PuedeActualizar bool       `json:"puede_actualizar"`
+	Motivo          string     `json:"motivo,omitempty"`
+}
+
+func aActualizacionDTO(e actualizacion.Estado) actualizacionDTO {
+	d := actualizacionDTO{
+		Actual:          e.Actual,
+		Ultima:          e.Ultima,
+		Notas:           e.Notas,
+		HayNueva:        e.HayNueva,
+		PuedeActualizar: e.PuedeActualizar,
+		Motivo:          e.Motivo,
+	}
+	if !e.PublicadaEn.IsZero() {
+		d.PublicadaEn = &e.PublicadaEn
+	}
+	return d
 }

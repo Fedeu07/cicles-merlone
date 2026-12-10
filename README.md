@@ -28,22 +28,36 @@ de venta (+40 % y +50 %) y buscar con el buscador de Excel. Este programa lo res
 - **Avisos** si el archivo es del otro proveedor, si es más viejo que el actual o si trae muchos menos productos.
 - Productos **sin stock** y **sin precio** marcados como tales.
 - Funciona **sin internet**, consume poco (≈25 MB de memoria) y guarda **respaldos automáticos**.
+- **Actualizaciones con un botón**: «Buscar actualizaciones» muestra la versión nueva y sus novedades;
+  «Actualizar ahora» la instala, recarga la página y, si la versión nueva fallara, vuelve sola a la anterior.
 
-Se abre como una pestaña más en Google Chrome.
+Se abre como una pestaña más en Google Chrome. En Windows muestra su logo junto al reloj mientras está
+abierto.
 
-## Cómo usarlo
+## Instalación en Windows
 
-> La instalación en la notebook de Windows (ejecutable, acceso directo y actualizaciones con un botón) es la
-> próxima etapa del proyecto. Mientras tanto se prueba en la computadora de desarrollo.
+En la notebook (Windows 10 u 11 de 64 bits), abrir **Windows PowerShell**, pegar esta línea y apretar Enter:
 
-En la computadora de desarrollo (Linux):
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; irm https://github.com/Fedeu07/cicles-merlone/releases/latest/download/instalar.ps1 | iex
+```
+
+Instala la última versión (sin pedir permisos de administrador), crea el ícono **Cicles Merlone** en el
+escritorio y en el menú Inicio, instala Chrome si falta y abre el programa. Detalles, actualizaciones,
+respaldos y desinstalación: [docs/instalacion-y-actualizaciones.md](docs/instalacion-y-actualizaciones.md).
+Para quien lo usa todos los días: [manual de uso](docs/manual-de-uso.md).
+
+## Cómo usarlo en Linux
+
+En la computadora de desarrollo:
 
 ```bash
 make build          # compila el programa → ./cicles-merlone
 ./cicles-merlone    # lo abre en Chrome (los datos quedan en ./datos)
 ```
 
-Para cerrarlo: **Configuración → Cerrar el programa** (o `Ctrl+C` en la terminal).
+Para cerrarlo: **Configuración → Cerrar el programa** (o `Ctrl+C` en la terminal). En Windows, también con
+clic derecho en el logo junto al reloj.
 
 Atajos:
 
@@ -72,7 +86,9 @@ make ayuda     # todos los comandos
 | -------------------- | ----------------------------------------------------------------- |
 | `make dev`           | Modo desarrollo (datos de prueba en `local/datos-dev`)            |
 | `make build`         | Compila para Linux en `./cicles-merlone`                          |
-| `make build-windows` | Compila para Windows en `dist/CiclesMerlone.exe`                  |
+| `make build-windows` | Compila para Windows en `dist/CiclesMerlone.exe` (con ícono, sin consola) |
+| `make publicar VERSION=X.Y.Z` | Publica una versión nueva en GitHub (la toma la notebook) |
+| `make iconos`        | Regenera el ícono de Windows a partir del logo                    |
 | `make test`          | Pruebas de Go y de la interfaz                                    |
 | `make e2e`           | Pruebas de punta a punta con navegador                            |
 | `make lint`          | Revisa formato, tipos y calidad                                   |
@@ -92,9 +108,14 @@ internal/
   almacen/               base de datos SQLite, migraciones y respaldos
   importacion/           carga en dos pasos (previsualizar → confirmar) y comparación
   servidor/              API HTTP y entrega de la interfaz
+  actualizacion/         buscar, descargar, instalar y revertir versiones (GitHub Releases)
+  bandeja/               ícono junto al reloj de Windows
+  aviso/                 ventana de error en Windows
   navegador/             abre Chrome como una pestaña más
   web/                   interfaz compilada, incluida dentro del ejecutable
 web/                     interfaz (Svelte + TypeScript) y pruebas de punta a punta
+scripts/                 instalador de Windows, publicación de versiones y desarrollo
+.github/workflows/       integración continua (Linux y Windows) y publicación
 testdata/listas/         listas de ejemplo con datos inventados
 docs/                    documentación
 docker/                  entorno de desarrollo
@@ -103,6 +124,9 @@ local/                   (no se sube) listas reales y datos de prueba
 
 ## Documentación
 
+- [Manual de uso](docs/manual-de-uso.md): para quien usa el programa en la bicicletería.
+- [Publicar, instalar y actualizar](docs/instalacion-y-actualizaciones.md): el circuito completo de una
+  versión, respaldos y solución de problemas.
 - [Arquitectura](docs/arquitectura.md): cómo está armado y por qué.
 - [Formato de las listas](docs/formato-listas.md): cómo se interpreta cada Excel y qué hacer si cambia.
 - [Forma de trabajo](docs/forma-de-trabajo.md): ramas, commits, pruebas, documentación y versiones.
@@ -110,8 +134,8 @@ local/                   (no se sube) listas reales y datos de prueba
 - [Decisiones](docs/decisiones/): registro de las decisiones importantes.
 - [Historial de cambios](CHANGELOG.md).
 
-## Próximos pasos
+## Estado
 
-1. Ajustes de la primera versión según las pruebas en uso real.
-2. Programa para Windows: ícono junto al reloj, acceso directo e instalación con un comando.
-3. Actualizaciones desde la propia pantalla («Buscar actualizaciones» → «Actualizar»), publicadas desde GitHub.
+- `v0.9.x`: versiones de prueba en la notebook.
+- `v1.0.0`: primera versión estable, con los ajustes que surjan del uso real (se instala desde el botón
+  «Buscar actualizaciones»).

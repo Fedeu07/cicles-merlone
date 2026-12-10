@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import Actualizando from './componentes/Actualizando.svelte';
   import Avisos from './componentes/Avisos.svelte';
   import DialogoCarga from './componentes/DialogoCarga.svelte';
   import Encabezado from './componentes/Encabezado.svelte';
   import Icono from './componentes/Icono.svelte';
   import PanelConfiguracion from './componentes/PanelConfiguracion.svelte';
   import Resultados from './componentes/Resultados.svelte';
+  import { CLAVE_ACTUALIZADO } from './lib/actualizacion';
   import { api, ErrorApi } from './lib/api';
   import { avisar } from './lib/avisos.svelte';
   import { buscar, indexar } from './lib/busqueda';
@@ -27,6 +29,7 @@
   let configAbierta = $state(false);
   let arrastrando = $state(false);
   let programaCerrado = $state(false);
+  let actualizandoA = $state<string | null>(null); // versión que se está instalando
   let buscador: HTMLInputElement | undefined = $state();
 
   const indices = $derived({
@@ -52,6 +55,12 @@
   onMount(() => {
     recargar();
     buscador?.focus();
+    // Si la página se recargó después de actualizar, se avisa.
+    const actualizado = sessionStorage.getItem(CLAVE_ACTUALIZADO);
+    if (actualizado) {
+      sessionStorage.removeItem(CLAVE_ACTUALIZADO);
+      avisar(`Listo: el programa se actualizó a la versión ${actualizado}`, 'ok', 6000);
+    }
   });
 
   async function recargar(soloEste?: Proveedor) {
@@ -114,7 +123,7 @@
   }
 
   function alTeclear(e: KeyboardEvent) {
-    if (carga || configAbierta || programaCerrado) return;
+    if (carga || configAbierta || programaCerrado || actualizandoA) return;
     const enCampo = e.target instanceof HTMLElement && e.target.closest('input, select, textarea');
     if (e.key === 'Escape') {
       limpiarBusqueda();
@@ -298,6 +307,20 @@
       onProgramaCerrado={() => {
         configAbierta = false;
         programaCerrado = true;
+      }}
+      onActualizar={(v) => {
+        configAbierta = false;
+        actualizandoA = v;
+      }}
+    />
+  {/if}
+
+  {#if actualizandoA}
+    <Actualizando
+      version={actualizandoA}
+      onFallo={(mensaje) => {
+        actualizandoA = null;
+        avisar(mensaje, 'error', 10000);
       }}
     />
   {/if}

@@ -1,6 +1,15 @@
 // Acceso a la API del programa (internal/servidor).
 
-import type { Config, Importacion, Lista, Previsualizacion, Proveedor, Sistema } from './tipos';
+import type {
+  Config,
+  EstadoActualizacion,
+  Importacion,
+  Lista,
+  Previsualizacion,
+  Proveedor,
+  Salud,
+  Sistema,
+} from './tipos';
 
 /** Error devuelto por la API, con un mensaje listo para mostrar. */
 export class ErrorApi extends Error {
@@ -55,6 +64,9 @@ export const api = {
   guardarConfig: (c: Config) => pedir<Config>('PUT', '/api/config', c),
   sistema: () => pedir<Sistema>('GET', '/api/sistema'),
   cerrarPrograma: () => pedir<{ ok: boolean }>('POST', '/api/sistema/cerrar'),
+  salud: () => pedir<Salud>('GET', '/api/salud'),
+  buscarActualizacion: () => pedir<EstadoActualizacion>('POST', '/api/actualizacion/buscar'),
+  aplicarActualizacion: () => pedir<{ version: string }>('POST', '/api/actualizacion/aplicar'),
   previsualizar: (p: Proveedor, archivo: File) => {
     const f = new FormData();
     f.append('archivo', archivo);

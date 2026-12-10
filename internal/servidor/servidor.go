@@ -11,9 +11,12 @@ import (
 	"net"
 	"net/http"
 	"path"
+	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
+	"github.com/Fedeu07/cicles-merlone/internal/actualizacion"
 	"github.com/Fedeu07/cicles-merlone/internal/almacen"
 	"github.com/Fedeu07/cicles-merlone/internal/importacion"
 	"github.com/Fedeu07/cicles-merlone/internal/listas"
@@ -41,10 +44,20 @@ type Opciones struct {
 	Interfaz     fs.FS  // archivos de la interfaz; nil = no se sirve
 	AlCerrar     func() // se llama cuando el usuario pide cerrar el programa
 	Log          *slog.Logger
+
+	// Instancia identifica este arranque del programa: cambia cada vez que
+	// arranca, así la interfaz sabe cuándo se reinició al actualizarse.
+	Instancia string
+	// Actualizador busca e instala versiones nuevas (nil = no disponible).
+	Actualizador *actualizacion.Actualizador
+	// AlActualizar recibe la versión nueva ya descargada: el programa tiene
+	// que cerrarse e instalarla (ver app.Ejecutar).
+	AlActualizar func(*actualizacion.Preparada)
 }
 
 type servidor struct {
 	Opciones
+	actualizando atomic.Bool
 }
 
 // Nuevo devuelve el manejador HTTP del programa.
@@ -52,11 +65,13 @@ func Nuevo(o Opciones) http.Handler {
 	if o.Log == nil {
 		o.Log = slog.Default()
 	}
-	s := &servidor{o}
+	s := &servidor{Opciones: o}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/salud", s.salud)
 	mux.HandleFunc("GET /api/sistema", s.sistema)
 	mux.HandleFunc("POST /api/sistema/cerrar", s.cerrar)
+	mux.HandleFunc("POST /api/actualizacion/buscar", s.buscarActualizacion)
+	mux.HandleFunc("POST /api/actualizacion/aplicar", s.aplicarActualizacion)
 	mux.HandleFunc("GET /api/config", s.verConfig)
 	mux.HandleFunc("PUT /api/config", s.guardarConfig)
 	mux.HandleFunc("GET /api/listas/{proveedor}", s.verLista)
@@ -146,7 +161,7 @@ func proveedorDe(w http.ResponseWriter, r *http.Request) (listas.Proveedor, bool
 // ---------- Sistema ----------
 
 func (s *servidor) salud(w http.ResponseWriter, r *http.Request) {
-	escribirJSON(w, http.StatusOK, map[string]string{"app": NombreApp, "version": s.Version})
+	escribirJSON(w, http.StatusOK, map[string]string{"app": NombreApp, "version": s.Version, "instancia": s.Instancia})
 }
 
 func (s *servidor) sistema(w http.ResponseWriter, r *http.Request) {
@@ -161,6 +176,62 @@ func (s *servidor) cerrar(w http.ResponseWriter, r *http.Request) {
 			s.AlCerrar()
 		}()
 	}
+}
+
+// ---------- Actualizaciones ----------
+
+func (s *servidor) buscarActualizacion(w http.ResponseWriter, r *http.Request) {
+	if s.Actualizador == nil {
+		escribirJSON(w, http.StatusOK, actualizacionDTO{Actual: s.Version, Motivo: "Este programa no se puede actualizar solo."})
+		return
+	}
+	e, err := s.Actualizador.Buscar(r.Context())
+	if err != nil {
+		s.errorActualizacion(w, r, err)
+		return
+	}
+	escribirJSON(w, http.StatusOK, aActualizacionDTO(e))
+}
+
+// aplicarActualizacion descarga y verifica la versión nueva, hace un respaldo
+// de los datos y le pide al programa que se reinicie con ella.
+func (s *servidor) aplicarActualizacion(w http.ResponseWriter, r *http.Request) {
+	if s.Actualizador == nil || s.AlActualizar == nil {
+		escribirError(w, http.StatusConflict, "sin_actualizaciones", "Este programa no se puede actualizar solo.", nil)
+		return
+	}
+	if !s.actualizando.CompareAndSwap(false, true) {
+		escribirError(w, http.StatusConflict, "actualizando", "Ya se está actualizando.", nil)
+		return
+	}
+	p, err := s.Actualizador.Preparar(r.Context())
+	if err != nil {
+		s.actualizando.Store(false)
+		s.errorActualizacion(w, r, err)
+		return
+	}
+	ruta, err := s.Almacen.RespaldoAhora(r.Context(), filepath.Join(s.CarpetaDatos, "respaldos"), time.Now())
+	if err != nil {
+		s.actualizando.Store(false)
+		s.errorInterno(w, r, err)
+		return
+	}
+	s.Log.Info("respaldo antes de actualizar", "archivo", ruta, "version_nueva", p.Version)
+	escribirJSON(w, http.StatusAccepted, map[string]string{"version": p.Version})
+	go func() {
+		time.Sleep(200 * time.Millisecond) // deja salir la respuesta
+		s.AlActualizar(p)
+	}()
+}
+
+func (s *servidor) errorActualizacion(w http.ResponseWriter, r *http.Request, err error) {
+	var eu *actualizacion.Error
+	if !errors.As(err, &eu) {
+		s.errorInterno(w, r, err)
+		return
+	}
+	s.Log.Warn("actualización", "error", err)
+	escribirError(w, http.StatusBadGateway, "actualizacion", eu.Mensaje+".", nil)
 }
 
 // ---------- Configuración ----------

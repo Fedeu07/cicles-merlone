@@ -64,7 +64,9 @@ Ejemplos: `feat(busqueda): buscar también por código`, `fix(clides): leer fech
 | Listas reales     | `internal/listas/reales_test.go` | lee las listas de `local/listas-reales` si existen (no corre en CI) |
 | Unitarias (web)   | `web/src/lib/*.test.ts`        | búsqueda, resaltado, formato, cálculo espejo de precios |
 | Punta a punta     | `web/e2e/*.spec.ts`            | uso real con navegador sobre el ejecutable compilado    |
-| Estáticas         | `make lint`                    | gofmt, go vet, staticcheck, prettier, svelte-check      |
+| Actualización     | `cmd/cicles-merlone/actualizacion_test.go` | compila versiones reales y prueba actualizar y volver atrás |
+| Windows           | integración continua (`windows`) | pruebas de Go en Windows e instalador (`scripts/probar-instalador.ps1`) |
+| Estáticas         | `make lint`                    | gofmt, go vet y staticcheck (también para Windows), prettier, svelte-check, scripts ASCII |
 
 Las listas de prueba tienen **datos inventados** con el mismo formato que las reales
 (`internal/listas/listastest`). Las de `testdata/listas` se regeneran con `make ejemplos`.
@@ -77,16 +79,20 @@ Las listas de prueba tienen **datos inventados** con el mismo formato que las re
 - **MENOR** (`v1.1.0`): funciones nuevas compatibles.
 - **MAYOR** (`v2.0.0`): cambios que rompen algo (por ejemplo, datos que no se pueden migrar).
 
-Mientras no haya una versión instalada en la notebook se trabaja en `v0.x`.
+Las `v0.x` son de prueba en la notebook; la `v1.0.0` es la primera estable.
 
 ### Publicar una versión
 
-> El proceso automático (compilar el `.exe`, publicarlo en GitHub y actualizar desde la notebook con un
-> botón) es la próxima etapa. Hasta entonces, «publicar» es solo crear el tag.
+```bash
+make publicar VERSION=X.Y.Z
+```
 
-1. Pasar lo de «Sin publicar» del `CHANGELOG.md` a una sección `## [vX.Y.Z] - AAAA-MM-DD`.
-2. Commit `chore: versión vX.Y.Z`.
-3. Tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+Revisa todo, corre `make check`, pasa «Sin publicar» del CHANGELOG a la versión nueva, crea la etiqueta y la
+sube. GitHub Actions arma la publicación y la notebook la ve con «Buscar actualizaciones». El circuito
+completo está en [instalacion-y-actualizaciones.md](instalacion-y-actualizaciones.md).
+
+Antes de publicar, pensar en quien actualiza: las novedades del CHANGELOG son lo que va a leer en la
+notebook, y la versión nueva tiene que poder abrir los datos de la anterior (migraciones).
 
 ## Cambios en la base de datos
 

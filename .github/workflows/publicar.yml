@@ -1,0 +1,84 @@
+# Publicación de una versión: se dispara al subir una etiqueta vX.Y.Z (lo hace
+# `make publicar VERSION=X.Y.Z`). Corre toda la integración continua, compila
+# el programa, arma la publicación en GitHub (Releases) con las novedades del
+# CHANGELOG y la verificación SHA-256, y al final prueba en una máquina Windows
+# el mismo comando de instalación que se usa en la notebook.
+name: Publicar
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  verificar:
+    name: Verificar
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    name: Armar la publicación
+    needs: [verificar]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Novedades de la versión (CHANGELOG.md)
+        run: scripts/notas-version.sh "$GITHUB_REF_NAME" | tee notas.md
+      - name: Compilar
+        run: |
+          make build NATIVO=1 VERSION="$GITHUB_REF_NAME"
+          make build-windows NATIVO=1 VERSION="$GITHUB_REF_NAME"
+      - name: Preparar archivos
+        run: |
+          mkdir publicacion
+          cp dist/CiclesMerlone.exe publicacion/CiclesMerlone-windows-amd64.exe
+          cp cicles-merlone publicacion/cicles-merlone-linux-amd64
+          cp scripts/instalar.ps1 publicacion/instalar.ps1
+          cd publicacion && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publicar en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" publicacion/* \
+            --verify-tag --latest \
+            --title "Cicles Merlone $GITHUB_REF_NAME" \
+            --notes-file notas.md
+
+  probar:
+    name: Probar la instalación publicada (Windows)
+    needs: [publicar]
+    runs-on: windows-latest
+    steps:
+      - name: Instalar con el comando de la documentación
+        shell: powershell
+        run: |
+          [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; irm https://github.com/${{ github.repository }}/releases/latest/download/instalar.ps1 | iex
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Verificar que quedó funcionando
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $acceso = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Cicles Merlone.lnk'
+          if (-not (Test-Path $acceso)) { throw 'falta el acceso directo del escritorio' }
+          $s = $null
+          for ($i = 0; $i -lt 120 -and -not $s; $i++) {
+            try { $s = Invoke-RestMethod http://127.0.0.1:8423/api/salud -TimeoutSec 2 } catch { Start-Sleep 1 }
+          }
+          if (-not $s) { throw 'el programa no responde' }
+          Write-Host "Responde la version $($s.version)"
+          if ($s.version -ne '${{ github.ref_name }}') { throw 'no es la version publicada' }
+          $b = Invoke-RestMethod -Method Post http://127.0.0.1:8423/api/actualizacion/buscar -Headers @{ 'X-Cicles-Merlone' = '1' }
+          Write-Host "Buscar actualizaciones: actual $($b.actual), ultima $($b.ultima), hay nueva: $($b.hay_nueva)"
+          if ($b.hay_nueva -or $b.ultima -ne '${{ github.ref_name }}') { throw 'la busqueda de actualizaciones no da la version publicada' }
+          Invoke-RestMethod -Method Post http://127.0.0.1:8423/api/sistema/cerrar -Headers @{ 'X-Cicles-Merlone' = '1' } | Out-Null
