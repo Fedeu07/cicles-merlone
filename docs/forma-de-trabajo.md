@@ -17,6 +17,10 @@ rama nueva → código + pruebas + documentación → make check → commit → 
           → CI en verde → revisión → merge a main → (cuando se decide) publicar versión
 ```
 
+> Mientras trabaja una sola persona, los cambios chicos pueden ir directo a `main` siempre que
+> `make check` pase en la computadora: la integración continua corre igual en cada push y avisa si algo
+> falla. Para cambios grandes o riesgosos se usa una rama y un pull request.
+
 1. **Rama** desde `main`, con un nombre descriptivo: `funcion/buscar-por-codigo`,
    `arreglo/fecha-clides`, `docs/manual-de-uso`.
 2. **Desarrollo** con `make dev`. Probar a mano en la interfaz además de las pruebas automáticas.

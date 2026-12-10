@@ -77,6 +77,37 @@ test('Esc borra la búsqueda y escribir en cualquier lado busca', async () => {
   await expect(filas()).toHaveCount(2);
 });
 
+test('Enter va bajando por los resultados, como en Excel', async () => {
+  const seleccionada = page.locator('.fila.seleccionada');
+  await buscador().focus();
+  await expect(page.getByText('Enter para ir bajando')).toBeVisible();
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('posicion-seleccion')).toContainText('1 de 2');
+  await expect(seleccionada).toContainText('Cuero 28mm');
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('posicion-seleccion')).toContainText('2 de 2');
+  await expect(seleccionada).toContainText('Cuero 30mm');
+
+  await page.keyboard.press('Enter'); // al final vuelve al principio
+  await expect(seleccionada).toContainText('Cuero 28mm');
+
+  await page.keyboard.press('Shift+Enter'); // hacia atrás
+  await expect(seleccionada).toContainText('Cuero 30mm');
+  await page.keyboard.press('ArrowUp');
+  await expect(seleccionada).toContainText('Cuero 28mm');
+
+  // Una búsqueda nueva empieza de cero; sin búsqueda recorre toda la lista y la desplaza.
+  await page.keyboard.press('Escape');
+  await expect(seleccionada).toHaveCount(0);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Enter');
+  await expect(page.getByTestId('posicion-seleccion')).toContainText('12 de 12');
+  await expect(seleccionada).toBeInViewport();
+
+  await buscador().fill('cuero');
+});
+
 test('copia un precio con un clic', async () => {
   await filas()
     .first()

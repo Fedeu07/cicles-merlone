@@ -14,6 +14,7 @@ programa (no para quien lo programa).
 
 - Buscador instantáneo por proveedor (Clides y Daniel) que ignora tildes, mayúsculas y el orden de las
   palabras, y marca lo encontrado. Cada pestaña muestra cuántos resultados hay en esa lista.
+- Apretando Enter en el buscador se va bajando por los resultados, como en Excel (Shift+Enter sube).
 - Precios de venta con dos recargos (40 % y 50 %) redondeados hacia arriba a la centena.
 - Carga de listas nuevas eligiendo o arrastrando el Excel, con un resumen previo de lo que cambió
   (subieron, bajaron, nuevos y eliminados) y avisos si el archivo parece incorrecto.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { resaltar } from '../lib/busqueda';
   import { pesos, porcentaje } from '../lib/formato';
   import type { Producto } from '../lib/tipos';
@@ -6,12 +7,14 @@
   let {
     productos,
     consulta,
+    seleccion = -1,
     recargos,
     mostrarCosto,
     onCopiar,
   }: {
     productos: Producto[];
     consulta: string;
+    seleccion?: number;
     recargos: number[];
     mostrarCosto: boolean;
     onCopiar: (texto: string, valor: number) => void;
@@ -40,6 +43,21 @@
     return () => obs.disconnect();
   });
 
+  // El resultado elegido con Enter se lleva al centro de la pantalla. Si todavía
+  // no se dibujó (está más abajo de la tanda actual), primero se dibuja.
+  let tabla: HTMLDivElement | undefined = $state();
+  $effect(() => {
+    if (seleccion < 0) return;
+    if (seleccion >= limite) {
+      limite = (Math.floor(seleccion / TANDA) + 1) * TANDA;
+      return;
+    }
+    const indice = seleccion;
+    tick().then(() => {
+      tabla?.querySelector(`[data-indice="${indice}"]`)?.scrollIntoView({ block: 'center' });
+    });
+  });
+
   const visibles = $derived(productos.slice(0, limite));
   const columnas = $derived(recargos.length + (mostrarCosto ? 1 : 0));
 
@@ -48,7 +66,7 @@
   }
 </script>
 
-<div class="tabla" role="table" aria-label="Productos" style="--columnas: {columnas}">
+<div bind:this={tabla} class="tabla" role="table" aria-label="Productos" style="--columnas: {columnas}">
   <div class="fila cabecera" role="row">
     <div class="col-nombre" role="columnheader">Producto</div>
     {#if mostrarCosto}
@@ -62,7 +80,14 @@
   </div>
 
   {#each visibles as p, n (n)}
-    <div class="fila" role="row" class:apagada={p.estado !== 'disponible'}>
+    <div
+      class="fila"
+      role="row"
+      data-indice={n}
+      class:apagada={p.estado !== 'disponible'}
+      class:seleccionada={n === seleccion}
+      aria-current={n === seleccion ? 'true' : undefined}
+    >
       <div class="col-nombre" role="cell">
         <div class="nombre">
           {#each resaltar(p.nombre, consulta) as t, k (k)}{#if t.marcado}<mark>
@@ -134,6 +159,12 @@
     background: #fafcfe;
   }
 
+  .fila.seleccionada,
+  .fila.seleccionada:hover {
+    background: var(--azul-suave);
+    box-shadow: inset 4px 0 0 var(--naranja);
+  }
+
   .cabecera {
     position: sticky;
     top: var(--alto-barra, 65px);
@@ -155,13 +186,14 @@
   }
 
   .nombre {
+    font-size: 16px;
     font-weight: 550;
     overflow-wrap: anywhere;
   }
 
   .detalle {
     margin-top: 1px;
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--texto-tenue);
   }
 

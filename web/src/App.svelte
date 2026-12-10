@@ -9,6 +9,7 @@
   import { api, ErrorApi } from './lib/api';
   import { avisar } from './lib/avisos.svelte';
   import { buscar, indexar } from './lib/busqueda';
+  import { moverSeleccion, pasoDeTecla } from './lib/navegacion';
   import { cantidad, fecha, haceCuanto, pesos, plural } from './lib/formato';
   import { PROVEEDORES, type Importacion, type Lista, type Proveedor } from './lib/tipos';
 
@@ -21,6 +22,7 @@
   let errorConexion = $state('');
   let cargando = $state(true);
   let consulta = $state('');
+  let seleccion = $state(-1); // resultado elegido con Enter / flechas (-1 = ninguno)
   let carga = $state<{ proveedor: Proveedor; archivo: File | null; clave: number } | null>(null);
   let configAbierta = $state(false);
   let arrastrando = $state(false);
@@ -33,6 +35,12 @@
   });
   const resultados = $derived(buscar(indices[proveedor], consulta));
   const buscando = $derived(consulta.trim() !== '');
+
+  // Al cambiar los resultados (otra búsqueda, otra pestaña, lista nueva) se empieza de cero.
+  $effect.pre(() => {
+    void resultados;
+    seleccion = -1;
+  });
   const conteos = $derived({
     clides: buscando && listas.clides?.importacion ? buscar(indices.clides, consulta).length : null,
     daniel: buscando && listas.daniel?.importacion ? buscar(indices.daniel, consulta).length : null,
@@ -97,12 +105,25 @@
     window.scrollTo({ top: 0 });
   }
 
+  // Enter en el buscador va bajando por los resultados (como "Buscar siguiente" en Excel).
+  function alTeclearBuscador(e: KeyboardEvent) {
+    const paso = pasoDeTecla(e);
+    if (paso === 0 || resultados.length === 0) return;
+    e.preventDefault();
+    seleccion = moverSeleccion(seleccion, resultados.length, paso);
+  }
+
   function alTeclear(e: KeyboardEvent) {
     if (carga || configAbierta || programaCerrado) return;
     const enCampo = e.target instanceof HTMLElement && e.target.closest('input, select, textarea');
     if (e.key === 'Escape') {
       limpiarBusqueda();
       return;
+    }
+    // Enter y flechas recorren los resultados también fuera del buscador (salvo sobre un botón).
+    if (!enCampo && !(e.target instanceof HTMLElement && e.target.closest('button, a, summary'))) {
+      alTeclearBuscador(e);
+      if (e.defaultPrevented) return;
     }
     // Al empezar a escribir en cualquier lado, se escribe en el buscador.
     if (!enCampo && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === 'Backspace')) {
@@ -161,6 +182,7 @@
       <input
         bind:this={buscador}
         bind:value={consulta}
+        onkeydown={alTeclearBuscador}
         type="search"
         placeholder="Buscar en {nombre}… (ej: cámara 29 válvula)"
         aria-label="Buscar productos"
@@ -204,9 +226,17 @@
             lista.importacion.importada_en,
           )}
         </span>
-        {#if buscando}
-          <span class="cuantos" data-testid="cantidad-resultados">
-            {plural(resultados.length, 'resultado', 'resultados')}
+        {#if seleccion >= 0}
+          <span class="cuantos" data-testid="posicion-seleccion">
+            {cantidad(seleccion + 1)} de {cantidad(resultados.length)}
+            <span class="ayuda">· Enter: siguiente · Shift+Enter: anterior</span>
+          </span>
+        {:else if buscando}
+          <span class="cuantos">
+            <span data-testid="cantidad-resultados">
+              {plural(resultados.length, 'resultado', 'resultados')}
+            </span>
+            {#if resultados.length > 1}<span class="ayuda">· Enter para ir bajando</span>{/if}
           </span>
         {/if}
       </div>
@@ -226,6 +256,7 @@
         <Resultados
           productos={resultados}
           {consulta}
+          {seleccion}
           recargos={lista.recargos}
           mostrarCosto={lista.mostrar_costo}
           onCopiar={copiar}
@@ -366,6 +397,11 @@
   .cuantos {
     font-weight: 600;
     color: var(--naranja-texto);
+  }
+
+  .ayuda {
+    font-weight: 400;
+    color: var(--texto-tenue);
   }
 
   .vacio {

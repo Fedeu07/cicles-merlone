@@ -56,8 +56,8 @@ Las decisiones con más detalle están en [decisiones/](decisiones/).
 
 - `src/App.svelte`: pantalla principal (pestañas, buscador, resultados, atajos, arrastrar y soltar).
 - `src/componentes/`: `Encabezado`, `Resultados`, `DialogoCarga`, `PanelConfiguracion`, `Modal`, `Avisos`, `Icono`.
-- `src/lib/`: `api.ts` (acceso a la API), `busqueda.ts` (búsqueda y resaltado), `formato.ts`
-  (pesos, fechas, porcentajes), `tipos.ts`.
+- `src/lib/`: `api.ts` (acceso a la API), `busqueda.ts` (búsqueda y resaltado), `navegacion.ts`
+  (recorrer resultados con Enter y flechas), `formato.ts` (pesos, fechas, porcentajes), `tipos.ts`.
 - Las listas completas se piden una vez y se buscan en memoria. Los resultados se dibujan de a tandas
   mientras se baja, para que sea fluido en computadoras modestas.
 

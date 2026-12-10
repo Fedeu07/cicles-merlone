@@ -18,7 +18,7 @@ de venta (+40 % y +50 %) y buscar con el buscador de Excel. Este programa lo res
 
 - **Buscador instantáneo** por proveedor, sin importar tildes, mayúsculas ni el orden de las palabras
   (`camara 29 valvula` encuentra «Cámara 29x2.10 válvula…»). Mientras se busca, cada pestaña muestra cuántos
-  resultados hay en esa lista.
+  resultados hay en esa lista. Apretando **Enter** se va bajando por los resultados, como en Excel.
 - **Precios de venta calculados** con dos recargos configurables (40 % y 50 % por defecto), redondeados hacia
   arriba (a la centena por defecto). Un clic sobre un precio lo copia.
 - **Cargar una lista nueva** es elegir (o arrastrar) el Excel del proveedor. Antes de reemplazar se ve un
@@ -50,6 +50,8 @@ Atajos:
 | Tecla                       | Acción                           |
 | --------------------------- | -------------------------------- |
 | Escribir en cualquier lado  | Busca                            |
+| `Enter` / `↓`               | Baja al siguiente resultado (al final vuelve al principio), como «Buscar siguiente» en Excel |
+| `Shift+Enter` / `↑`         | Sube al resultado anterior       |
 | `Esc`                       | Borra la búsqueda                |
 | `←` `→` sobre las pestañas  | Cambia de proveedor              |
 | Arrastrar un Excel          | Carga la lista en la pestaña actual |
