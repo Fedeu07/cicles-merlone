@@ -10,6 +10,8 @@ programa (no para quien lo programa).
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-12-10
+
 ### Agregado
 
 - Buscador instantáneo por proveedor (Clides y Daniel) que ignora tildes, mayúsculas y el orden de las
