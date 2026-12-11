@@ -10,6 +10,8 @@ programa (no para quien lo programa).
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-12-11
+
 ### Cambiado
 
 - Primera versión estable del programa, ya probada en la notebook de la bicicletería. Se instala desde
