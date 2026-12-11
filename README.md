@@ -136,6 +136,6 @@ local/                   (no se sube) listas reales y datos de prueba
 
 ## Estado
 
-- `v0.9.x`: versiones de prueba en la notebook.
-- `v1.0.0`: primera versión estable, con los ajustes que surjan del uso real (se instala desde el botón
-  «Buscar actualizaciones»).
+- `v0.9.0`: versión de prueba, instalada en la notebook con el comando de instalación.
+- `v1.0.0`: primera versión estable, instalada en la notebook con el botón «Actualizar ahora».
+- Desde ahí, cada ajuste sale como una versión nueva (`v1.0.1`, `v1.1.0`, …) y se instala con el mismo botón.

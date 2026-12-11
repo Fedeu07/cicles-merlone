@@ -10,6 +10,11 @@ programa (no para quien lo programa).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Primera versión estable del programa, ya probada en la notebook de la bicicletería. Se instala desde
+  Configuración → «Buscar actualizaciones» → «Actualizar ahora», sin perder las listas cargadas.
+
 ## [0.9.0] - 2026-12-10
 
 ### Agregado
