@@ -133,9 +133,11 @@ local/                   (no se sube) listas reales y datos de prueba
 - [Entorno de desarrollo](docs/desarrollo.md): Docker, comandos y solución de problemas.
 - [Decisiones](docs/decisiones/): registro de las decisiones importantes.
 - [Historial de cambios](CHANGELOG.md).
+- [Qué hay instalado en la notebook](docs/instalacion-y-actualizaciones.md#historial-en-la-notebook).
 
 ## Estado
 
 - `v0.9.0`: versión de prueba, instalada en la notebook con el comando de instalación.
-- `v1.0.0`: primera versión estable, instalada en la notebook con el botón «Actualizar ahora».
+- `v1.0.0`: primera versión estable, instalada en la notebook con el botón «Actualizar ahora» el 11/12/2026
+  (funcionó bien y conservó las listas cargadas). Es la versión que está en uso.
 - Desde ahí, cada ajuste sale como una versión nueva (`v1.0.1`, `v1.1.0`, …) y se instala con el mismo botón.

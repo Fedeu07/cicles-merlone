@@ -45,6 +45,8 @@ Al llegar la etiqueta, GitHub Actions ([`publicar.yml`](../.github/workflows/pub
 4. En otra máquina Windows, corre **el mismo comando de instalación** que se usa en la notebook y comprueba
    que el programa queda funcionando con la versión recién publicada.
 
+Cuando se instala en la notebook, se anota en el [historial](#historial-en-la-notebook) cómo resultó.
+
 Tarda unos 10 a 15 minutos. Si algo falla, no se publica nada (o la última prueba avisa) y llega un mail de
 GitHub. Las novedades se escriben para quien usa el programa: «se puede…», «ahora muestra…».
 
@@ -167,3 +169,13 @@ Quita el programa y los accesos directos. **Los datos se conservan** en `%LOCALA
   Windows PowerShell 5.1: instalación, accesos directos, arranque, segunda apertura, reinstalación con el
   programa abierto, descarga dañada y desinstalación.
 - Cada publicación termina instalándose con el comando real en una máquina Windows limpia.
+
+## Historial en la notebook
+
+Registro de lo que se instaló en la notebook de la bicicletería y cómo resultó (la última línea es lo que
+tiene instalado ahora).
+
+| Fecha | Versión | Cómo se instaló | Resultado |
+| --- | --- | --- | --- |
+| 2026-12-11 | v0.9.0 | Comando de instalación en Windows PowerShell | Instalada sin errores. Se cargaron las listas reales de Clides y Daniel y la búsqueda funcionó. |
+| 2026-12-11 | v1.0.0 | Configuración → «Buscar actualizaciones» → «Actualizar ahora» | Primera actualización real con el botón: descargó, se reinició sola y la pestaña se recargó con la v1.0.0. Las listas cargadas se conservaron y «Buscar actualizaciones» responde «Tenés la última versión». |
